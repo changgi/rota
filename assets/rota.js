@@ -13,13 +13,13 @@ export const RULE_DATE = "2026-12-09";
 
 export const AXES = [
   { key: "rest", ko: "휴식 간격", en: "Rest gap", max: 16 },
-  { key: "streak", ko: "연속 근무", en: "Consecutive days", max: 14 },
-  { key: "night", ko: "야간 연속", en: "Consecutive nights", max: 12 },
+  { key: "streak", ko: "연속 근무", en: "Work streak", max: 14 },
+  { key: "night", ko: "야간 연속", en: "Night streak", max: 12 },
   { key: "hours", ko: "주당 시간", en: "Weekly hours", max: 14 },
-  { key: "coverage", ko: "하루 인원", en: "Daily coverage", max: 16 },
+  { key: "coverage", ko: "하루 인원", en: "Coverage", max: 16 },
   { key: "lead", ko: "책임자", en: "Shift lead", max: 10 },
   { key: "fair", ko: "배분 균형", en: "Fair share", max: 10 },
-  { key: "leave", ko: "휴가 반영", en: "Leave respected", max: 8 },
+  { key: "leave", ko: "휴가 반영", en: "Leave", max: 8 },
 ];
 
 const COLS = {
