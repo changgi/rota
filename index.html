@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rota — 이 당직표는 지켜질 수 있는가</title>
+<meta name="description" content="당직·교대 근무표를 붙여넣으면 사람마다 교대 사이의 휴식·연속 근무일·야간 연속·주당 시간과 날마다 필요한 인원·책임자·야간과 주말의 배분·휴가 반영을 여덟 신호로 견주어 지켜지지 않을 자리를 행 번호로 짚어 줍니다. 근무표는 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/rota/">
+<meta name="theme-color" content="#f5f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rota">
+<meta property="og:title" content="이 당직표는 지켜질 수 있는가">
+<meta property="og:description" content="휴식·연속 근무·야간 연속·주당 시간·날마다 필요한 인원·책임자·배분·휴가를 여덟 신호로. 근무표는 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/rota/">
+<meta property="og:image" content="https://changgi.github.io/rota/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rota 화면 — 당직표의 점수와 사람별 부담">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rota — 이 당직표는 지켜질 수 있는가">
+<meta name="twitter:description" content="한 사람이 나흘 밤을 이어 서거나 쉬지 못한 채 다시 서는 자리를 행 번호로. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/rota/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #8a4b1f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">근무표 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Rota 홈">
+      <span class="brand__mark" aria-hidden="true">RT</span>
+      <span class="brand__name"><b>Rota</b><span>당직·교대 편성 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">근무표</a>
+      <a href="#scorecard">판정</a>
+      <a href="#people">사람</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">A roster is a promise to the people on it</p>
+      <h1 id="hero-title">이 당직표는<br>지켜질 수 있는가</h1>
+      <p class="lede">당직·교대 근무표를 그대로 넣으면 사람마다 여덟 신호 — 교대 사이의 휴식, 연속 근무일, 야간 연속, 주당 시간, 날마다 필요한 인원, 책임자, 야간과 주말의 배분, 휴가 반영 — 를 견주어 지켜지지 않을 자리를 행 번호로 짚습니다. 한 사람이 나흘 밤을 이어 서거나 쉬지 못한 채 다시 서면 그 표는 그 주에 이미 무너집니다. 근무표는 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 근무표 넣기</a>
+        <a class="btn ghost" href="#method">판정 기준</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>11</b><span>시간 휴식</span></li>
+        <li><b>52</b><span>주당 상한</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 당직표 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛기록관 2026년 12월 당직표</b>
+        <span>6명 · 14일 · 47건</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">F</span>
+          <span class="specimen__num">52.6</span>
+          <span class="specimen__unit">/ 100<br>지적 11건</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호 가운데 넷">
+          <li data-on="0"><i></i>휴식 간격</li>
+          <li data-on="0"><i></i>연속 근무</li>
+          <li><i></i>날마다 인원</li>
+          <li data-on="0"><i></i>야간 연속</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>사람</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>정하람</td><td>10일 연속</td></tr>
+            <tr><td>최민지</td><td>야간 4연속</td></tr>
+            <tr><td>12월 9일</td><td>야간 결원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>주 52시간 초과 <b>1</b></span><span>빈자리 <b>2</b></span><span>높음 <b>8</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 근무표</p>
+      <h2 id="input-title">근무표를 그대로 넣으세요</h2>
+      <p class="sec__lede">머리글 한 줄과 편성 한 건마다 한 줄이면 됩니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 그대로 붙여넣어도 됩니다. 사번이 같은 줄끼리 한 사람으로 묶어 날짜와 시각 차례로 읽습니다. 근무표는 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>당직·교대 근무표</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>근무표 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 지켜지지 않는 표</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 지켜지는 표</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">당직·교대 근무표</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 사번, 이름, 날짜, 교대, 시작, 종료, 역할, 필요인원, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다. 휴가는 교대 칸에 ‘휴가’로 한 줄 적으면 됩니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 표는 그대로 지켜지는가</h2>
+      <p class="sec__lede">신호별 점수는 사람과 날짜마다의 충족 비율을 합한 값입니다. 여기에 높은 지적이 붙은 사람의 비율만큼 감점을 적용합니다 — 한 사람이라도 지킬 수 없는 표라면 평균이 높아도 그대로 걸 수 없기 때문입니다. 점수와 별도로, 높은 지적은 게시 전에 반드시 고칩니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>편성 지속 가능성 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <p class="penalty" id="penalty-note">—</p>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="people" class="sec" aria-labelledby="people-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 사람과 날짜</p>
+      <h2 id="people-title">누가 너무 많이 서고, 어디가 비었나</h2>
+      <p class="sec__lede">막대 하나가 사람 한 명이고, 길이는 그 사람의 총 근무시간입니다. 막대 위의 흰 세로선이 주 52시간 자리이고, 그것을 넘긴 사람은 주당 한도도 넘겼습니다. 표는 날짜와 교대마다 실제로 몇 명이 서는지 보여 줍니다 — 필요 인원보다 적은 칸이 그날의 빈자리입니다.</p>
+    </div>
+
+    <ul class="kpis">
+      <li class="kpi"><b id="k-people">0</b><span>사람</span></li>
+      <li class="kpi"><b id="k-shifts">0</b><span>편성</span></li>
+      <li class="kpi"><b id="k-holes">0</b><span>빈자리</span></li>
+      <li class="kpi"><b id="k-maxweek">0</b><span>최대 주당 시간</span></li>
+    </ul>
+
+    <div class="panel">
+      <div class="panel__head"><h3>사람별 근무시간</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="record-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>주 45시간 이내</li>
+        <li data-k="watch"><i></i>45–52시간</li>
+        <li data-k="tight"><i></i>52시간 초과</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>날짜·교대별 편성</h3><span class="panel__note" id="chain-note">—</span></div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="chain-table">
+          <thead><tr><th>날짜</th><th>교대</th><th>편성</th><th>필요</th><th>책임자</th><th>야간</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="chain-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번에 바꿀 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 사람을 바꾸는 것이 아니라 자리를 바꾸는 것이 먼저입니다 — 같은 인원으로도 빈자리와 연속 근무는 대개 사흘치만 옮겨도 풀립니다. 고친 뒤 같은 표를 다시 넣어 점수와 빈자리가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(사람 수, 편성 수, 적용한 규칙과 그 근거)을 함께 적습니다. 이 보고서는 근무표를 대신 고치지 않고, 게시 전 점검과 다음 달 편성 회의에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>휴식은 교대 사이에 실제로 남아야 한다</h3>
+        <p>「근로기준법」 제50조(근로시간)·제53조(연장 근로의 제한)와 같은 법 시행령 제28조는 주 12시간을 넘는 연장을 금지하므로 주 52시간을 상한으로 잡고, 한 교대는 12시간을 넘지 않는 것으로 봅니다. 교대 사이 11시간 휴식은 「산업안전보건법」 제128조(야간작업의 건강보호)와 고용노동부의 교대제 지침이 권고하는 선입니다. 기관 규정이 더 길면 기관 값을 따르세요. 야간 교대는 시작이 22시 이후이거나 끝이 6시 이전인 편성입니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>세우는 사람이 아니라 서는 사람을 본다</h3>
+        <p>연속 근무는 6일, 야간 연속은 2일까지 봅니다. 날마다 필요한 인원은 표에 적힌 필요인원 값을 쓰고, 없으면 그 교대에서 가장 흔한 편성 인원을 기준으로 삼습니다. 하루에 책임자(책임·주임·선임·당직관 등)가 한 명도 없으면 그날의 판단 책임이 비어 있는 것으로 봅니다. 휴가로 적은 날에 근무가 겹치면 그 사람은 그날 두 곳에 서게 됩니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>근무표는 남지 않는다</h3>
+        <p>붙여넣은 근무표는 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관의 가상 인물과 가상 편성입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>이 도구는 근무표에 적힌 값만 봅니다. 실제 결근과 대체 근무, 서는 사람의 자격과 건강 상태, 현장의 인원 사정, 단체협약의 가산 수당은 확인하지 못합니다. 기관의 복무 규정이 이 기준과 다르면 기관 규정을 먼저 따르세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Rota</strong>
+        <p>당직·교대 근무표를 휴식 간격·연속 근무·야간 연속·주당 시간·날마다 필요한 인원·책임자·야간과 주말의 배분·휴가 반영의 여덟 신호로 판정하고, 지켜지지 않을 자리를 행 번호로 짚는 정적 페이지입니다. 근무표를 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/rota">GitHub 저장소</a>
+        <a href="https://github.com/changgi/rota/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/rota/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f8e7dd;color:#6f2f10">이 도구는 브라우저에서 근무표를 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>

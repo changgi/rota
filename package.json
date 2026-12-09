@@ -1,0 +1,13 @@
+{
+  "name": "rota",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rota — 당직·교대 근무표의 휴식 간격·연속 근무·야간 연속·주당 시간·날마다 필요한 인원·책임자·배분·휴가를 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/rota.test.js",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  }
+}
